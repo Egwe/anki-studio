@@ -58,6 +58,22 @@ def test_create_and_edit_profile(path: Path) -> None:
     assert (profile.model, profile.timeout, profile.options) == ("openai/gpt-4.1", 60, {})
 
 
+@pytest.mark.parametrize(("entered", "stored"), [("", None), ("true", True), ("false", False)])
+def test_profile_native_pdf_is_saved_in_three_states(
+    path: Path, entered: str, stored: bool | None
+) -> None:
+    """Automatic, confirmed and forbidden native PDF reach the YAML (AS-046).
+
+    Args:
+        path: Generator YAML.
+        entered: Value of the form field.
+        stored: Expected ``native_pdf`` of the profile.
+    """
+    save_profile(path, "claude", PROFILE | {"native_pdf": entered}, new=True)
+
+    assert load_generator_config(path).config.models["claude"].native_pdf is stored
+
+
 @pytest.mark.parametrize(
     ("name", "fields", "field", "message"),
     [

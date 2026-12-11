@@ -53,11 +53,18 @@
     <input type="checkbox" role="switch" name="image_input" value="true" {% if values.image_input == "true" %}checked{% endif %}>
     {{ t('Model understands images (may describe figures)', de='Modell versteht Bilder (darf Abbildungen beschreiben)') }}
   </label>
+  <label for="native_pdf">{{ t('Native PDF (only for PDF mode native)', de='Native PDF (nur für PDF-Modus native)') }}
+    <select id="native_pdf" name="native_pdf" aria-describedby="native-pdf-help">
+      {% for value, label in (("", t("automatic – the generator decides", de="automatisch – der Generator entscheidet")), ("true", t("yes – I confirm the model reads PDFs", de="ja – ich bestätige, dass das Modell PDFs liest")), ("false", t("no – never send the PDF", de="nein – PDF nie senden"))) %}<option value="{{ value }}" {% if values.native_pdf == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    {{ error(errors, "native_pdf") }}
+  </label>
+  <small id="native-pdf-help">{{ t('Automatic uses the official OpenAI model list and LiteLLM’s capability table. Choose yes only for a new OpenAI, Anthropic or Gemini model that these do not know yet.', de='Automatisch nutzt die offizielle OpenAI-Modellliste und die Fähigkeitentabelle von LiteLLM. Wähle ja nur für ein neues OpenAI-, Anthropic- oder Gemini-Modell, das diese noch nicht kennen.') }}</small>
   <label for="options">{{ t('Options for the provider (one “name: value” per line)', de='Optionen für den Provider (je Zeile „name: wert“)') }}</label>
   <textarea id="options" name="options" rows="5" placeholder="temperature: 0.2&#10;max_tokens: 8192"
             {% if errors.options %}aria-invalid="true"{% endif %}>{{ values.options or '' }}</textarea>
   {{ error(errors, "options") }}
-  <small>{{ t('In native PDF mode, the options go to the OpenAI Responses API: <code>max_output_tokens</code> rather than <code>max_tokens</code>. Keys never belong here.', de='Im nativen PDF-Modus gehen die Optionen an die OpenAI Responses API: <code>max_output_tokens</code> statt <code>max_tokens</code>. Schlüssel gehören nie hierher.') }}</small>
+  <small>{{ t('In native PDF mode with OpenAI, the options go to the Responses API: <code>max_output_tokens</code> rather than <code>max_tokens</code>. Anthropic and Gemini use the same options as for text. Keys never belong here.', de='Im nativen PDF-Modus mit OpenAI gehen die Optionen an die Responses API: <code>max_output_tokens</code> statt <code>max_tokens</code>. Anthropic und Gemini nutzen dieselben Optionen wie für Text. Schlüssel gehören nie hierher.') }}</small>
   <div class="card-actions">
     <button type="submit">{{ t('Save', de='Speichern') }}</button>
     <a href="{{ url_for('config_page') }}#profiles" role="button" class="secondary outline">{{ t('Cancel') }}</a>

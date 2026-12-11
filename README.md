@@ -123,6 +123,10 @@ Login is mandatory. The signed session cookie is `HttpOnly` and `SameSite=Strict
 
 **Settings → Credentials** stores provider keys encrypted in the data directory. Values may be entered, replaced, deleted, and checked with a provider model-list request, but never read back. Environment keys take precedence and remain read-only. **Load models** sends only the relevant key to the provider, never a document; free-text model entry remains possible.
 
+### Native PDF mode
+
+In `native` PDF mode the provider's model reads the original PDF. Generator 0.3.0 supports OpenAI, Anthropic, and Google Gemini and decides per model, without a hand-kept list: from OpenAI's official model list or LiteLLM's capability table (PDF input and structured output). **Settings → Configuration** shows for every profile in native mode whether it works and why, or the reason it does not. For a new model that neither source knows yet, set **Native PDF** in the profile editor to *yes*; *no* forbids native mode for the profile. Limits are checked before sending: OpenAI below 50 MiB; Anthropic at most 90 MiB and 100 pages; Gemini 50 MB and 1,000 pages. Other providers keep `local` or `structured`.
+
 ### System prompt and formulas
 
 The generator's built-in system prompt asks the model to write every formula as LaTeX for Anki's MathJax: inline `\( … \)`, displayed `\[ … \]`. Anki shows these typeset on the card; the review page in Anki Studio shows the LaTeX source. **Settings → Configuration → Defaults → System prompt** replaces the built-in prompt with your own text (up to 20,000 characters). **Built-in system prompt** shows the default, and **Copy into the field to edit** puts it into the field as a starting point. An empty field returns to the built-in prompt and its future improvements. Your own prompt must still ask for the JSON answer with a `cards` list; rules for figures and subdecks are added automatically. For small wishes, **Additional instructions** is usually enough because it keeps the built-in prompt.

@@ -14,6 +14,10 @@ from anki_studio.passwords import hash_password
 from anki_studio.routes import login
 from anki_studio.settings import StudioSettings
 
+# LiteLLM would otherwise refresh its model capability table from GitHub when
+# the generator checks native PDF support; tests stay offline and reproducible.
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+
 PASSWORD = "richtig-geheim"
 PASSWORD_HASH = hash_password(PASSWORD)
 SESSION_SECRET = "test-session-secret-" + "x" * 20
