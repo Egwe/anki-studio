@@ -201,6 +201,10 @@ vzdump beider Container. Maßgeblich sind die Daten des Sync-Servers; die Sammlu
 **AS-043 – Community-Script · kann · offen**
 Daraus ein eigenes Proxmox-Community-Script (`ct/` + `install/`) machen. Zurückgestellt bis nach Phase 4.
 
+**AS-046 – Native PDF für weitere Anbieter · soll · umgesetzt**
+Der native PDF-Modus funktioniert mit allen Modellen, die PDFs mit strukturierter Ausgabe lesen können, ohne dass jedes Modell einzeln freigegeben werden muss. Die Oberfläche zeigt je Profil, ob es geht und warum, und erlaubt die Angabe im Profil. Anlass: `gpt-6-luna` und `gemini-4-carbon` wurden am 11.12.2026 abgelehnt.
+*Umsetzung:* Generator 0.3.0 (R-180 bis R-182): Entscheidung aus offizieller OpenAI-Modellliste, LiteLLM-Fähigkeitentabelle oder Profilangabe `native_pdf`; Anthropic und Gemini über LiteLLM mit der PDF in der Anfrage. Anki Studio: Profil-Editor mit „Native PDF“ (automatisch, ja, nein), Status in der Profilliste über `native_pdf.native_support`. Belegt durch `tests/test_config_editor.py`, `tests/test_web_config.py`, einen Chrome-Test (Desktop, 390 px, Dark Mode) und die lokale Aufzeichnung der von LiteLLM erzeugten Anthropic- und Gemini-Anfragen ohne echten Provider. Ein echter Lauf gegen Anthropic oder Gemini steht aus.
+
 **AS-045 – Systemprompt anpassen, Formeln als Anki-LaTeX · soll · umgesetzt**
 Der Systemprompt der Kartenerzeugung lässt sich in der Oberfläche anpassen. Der eingebaute Prompt verlangt Formeln als LaTeX für Ankis MathJax (`\( … \)`, `\[ … \]`), damit sie in Anki immer gesetzt erscheinen. Ein leeres Feld bedeutet eingebauter Prompt. Anlass: Wunsch des Projektinhabers vom 11.12.2026.
 *Umsetzung:* Generator 0.2.2 (R-178: LaTeX-Regeln im eingebauten Prompt und Reparatur von LaTeX-Befehlen, die ein einfacher JSON-Backslash zu Steuerzeichen gemacht hat; R-179: `generation.system_prompt`). Anki Studio zeigt auf **Einstellungen → Konfiguration → Standardwerte** das Feld „Systemprompt“, den eingebauten Prompt zum Aufklappen und einen Knopf, der ihn als Vorlage ins Feld übernimmt; `config_editor.save_defaults` speichert den Text normalisiert. Belegt durch `tests/test_config_editor.py`, `tests/test_web_config.py` und einen Chrome-Test (Desktop, 390 px, Dark Mode, Kopierknopf). Die Prüfseite zeigt Formeln als LaTeX-Quelltext; gerendert werden sie erst in Anki.
@@ -343,6 +347,7 @@ Jedes Paket ist ein Branch mit kleinen Commits, wird nach grünen Prüfungen mit
 | P16 | `feature/i18n-english-default` | Englische Standardsprache, deutsche Sitzungssprache, lokalisierte UI- und Jobhinweise, englisches README | AS-044 | erledigt; neue Sprachen über Kataloge ergänzbar |
 | P17 | `feature/system-prompt` | Generator 0.2.2 (Formeln als Anki-LaTeX, eigener Systemprompt); Feld „Systemprompt“ in den Standardwerten | AS-045 | erledigt |
 | G2 | Generator-Repo | Generator 0.2.3: native PDF für alle aktuellen OpenAI-Modelle (z. B. `gpt-6-luna`); Anki Studio auf `v0.2.3` | AS-001 | erledigt |
+| P18 | `feature/native-support` | Generator 0.3.0: native PDF für OpenAI, Anthropic und Gemini nach Metadaten; Profilfeld „Native PDF“ und Status je Profil | AS-046 | erledigt |
 | Phase 3 | P10, P11 | Sync-Client, Sammlung als Ziel, Sync-Status | AS-020–AS-025, AS-002, AS-006, AS-007, AS-008, AS-011 | **lokal umgesetzt**; echter Server-Test mit Testbenutzer offen |
 | Phase 4 | P12, P14 | Installation und Update nach AS-040, Backup | AS-040, AS-042 | Skripte fertig; Ausführung von `install.sh` erst auf Auftrag; Backup offen (Proxmox-Host) |
 

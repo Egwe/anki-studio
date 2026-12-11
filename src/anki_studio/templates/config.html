@@ -44,6 +44,13 @@
       {% if view.key_status == "fehlt" %}<span class="status">{{ t('Key missing', de='Schlüssel fehlt') }}</span>{% endif %}
     </header>
     <p><code>{{ view.model }}</code> · {{ t('PDF mode', de='PDF-Modus') }} {{ view.pdf_mode.value }}{% if view.image_input %} · {{ t('images', de='Bilder') }}{% endif %}</p>
+    {% if view.native %}
+    {% if view.native.allowed %}
+    <p class="native-status"><small>{{ t('Native PDF possible', de='Native PDF möglich') }}: {% if view.native.basis == "documented" %}{{ t('official OpenAI model list', de='offizielle OpenAI-Modellliste') }}{% elif view.native.basis == "litellm" %}{{ t('LiteLLM capability table', de='Fähigkeitentabelle von LiteLLM') }}{% else %}{{ t('confirmed in the profile', de='im Profil bestätigt') }}{% endif %}</small></p>
+    {% else %}
+    <p class="native-status"><span class="status status-failed">{{ t('Native PDF not possible', de='Native PDF nicht möglich') }}</span> <small>{{ view.native.reason }}</small></p>
+    {% endif %}
+    {% endif %}
     <div class="card-actions">
       <a href="{{ url_for('edit_profile', name=view.name) }}" role="button" class="secondary outline">{{ t('Edit', de='Bearbeiten') }}</a>
       {% if view.name in standard %}

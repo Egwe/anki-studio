@@ -91,7 +91,7 @@ def new_profile(request: Request) -> HTMLResponse:
     Returns:
         The profile editor for a new profile.
     """
-    values = {"timeout": "180", "pdf_mode": "local", "image_input": "false"}
+    values = {"timeout": "180", "pdf_mode": "local", "image_input": "false", "native_pdf": ""}
     return _render_profile(request, name="", values=values, new=True)
 
 
@@ -119,6 +119,7 @@ def edit_profile(request: Request, name: str) -> HTMLResponse:
         "timeout": str(profile.timeout),
         "pdf_mode": profile.pdf_mode.value,
         "image_input": "true" if profile.image_input else "false",
+        "native_pdf": _text(profile.native_pdf),
         "options": yaml.safe_dump(profile.options, allow_unicode=True, sort_keys=False)
         if profile.options
         else "",

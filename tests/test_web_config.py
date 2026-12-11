@@ -259,3 +259,43 @@ def test_system_prompt_field_shows_built_in_prompt_and_saves(
     assert saved.status_code == 303
     assert config(studio_settings).generation.system_prompt == "Eigener Stil."
     assert ">Eigener Stil.</textarea>" in auth_client.get("/settings/config").text
+
+
+def test_profiles_in_native_mode_show_whether_native_pdf_works(auth_client: TestClient) -> None:
+    """Native profiles show the generator's decision and its reason (AS-046).
+
+    Args:
+        auth_client: Logged-in test client.
+    """
+    auth_client.post(
+        "/settings/config/profiles/new",
+        data=PROFILE
+        | {
+            "name": "ollama-nativ",
+            "model": "ollama/llama3.2",
+            "api_key_env": "",
+            "pdf_mode": "native",
+        },
+    )
+
+    page = auth_client.get("/settings/config").text
+
+    assert "Native PDF möglich: offizielle OpenAI-Modellliste" in page
+    assert "Native PDF nicht möglich" in page
+    assert "No native PDF adapter for provider &#39;ollama&#39;" in page
+    lokal = page.split('id="profile-lokal"')[1].split("</article>")[0]
+    assert "Native PDF" not in lokal
+
+
+def test_profile_editor_offers_native_pdf_choice(auth_client: TestClient) -> None:
+    """The editor shows the stored native PDF choice.
+
+    Args:
+        auth_client: Logged-in test client.
+    """
+    auth_client.post("/settings/config/profiles/new", data=PROFILE | {"native_pdf": "true"})
+
+    form = auth_client.get("/settings/config/profiles/openai-4-1").text
+
+    assert '<option value="true" selected>' in form
+    assert 'name="native_pdf"' in form

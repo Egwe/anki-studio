@@ -80,7 +80,7 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
 
 <section id="ueberblick">
   <h2>Überblick</h2>
-  <p>Anki Studio ist eine FastAPI-Anwendung (Python 3.13, uv) mit Jinja2-Templates, htmx, Alpine.js und Pico CSS, alles mitgeliefert, ohne Node-Build. Fachlich ruft sie ausschließlich öffentliche Schnittstellen des Anki Flashcard Generators 0.2.3 auf. Verbindliche Regeln stehen in <code>AGENTS.md</code>, Anforderungen und Status in <code>requirements.md</code>.</p>
+  <p>Anki Studio ist eine FastAPI-Anwendung (Python 3.13, uv) mit Jinja2-Templates, htmx, Alpine.js und Pico CSS, alles mitgeliefert, ohne Node-Build. Fachlich ruft sie ausschließlich öffentliche Schnittstellen des Anki Flashcard Generators 0.3.0 auf. Verbindliche Regeln stehen in <code>AGENTS.md</code>, Anforderungen und Status in <code>requirements.md</code>.</p>
   <p>Stand: Web-MVP mit Login, Uploads, serieller Job-Queue, Generierung und Live-Fortschritt, Kartenprüfung und APKG-/JSON-Downloads, Provider-Modelllisten, Schlüssel- und Konfigurationsseiten. Hochgeladene APKGs und die zuletzt synchronisierte Sammlung liefern Deckbäume; versionierte Karten-JSON wird als APKG oder sicher in die Sammlung exportiert. Der strukturierte PDF-Modus zeigt Docling, GPU und Modellbestand und lädt fehlende Modelle als Job. Sammlungsschreiben synchronisiert vor und nach dem offiziellen Generator-Schreibvorgang.</p>
   <pre><code>uv sync
 .venv/bin/python -m ruff check src tests
@@ -108,7 +108,7 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
         <text x="570" y="228" text-anchor="middle">worker (JobWorker, ein Thread)</text>
         <text x="570" y="246" text-anchor="middle">KindRunner: generation · models_task · decks · export · sync</text>
         <rect class="box accent" x="10" y="280" width="740" height="40" rx="6"/>
-        <text x="380" y="305" text-anchor="middle">anki_flashcards 0.2.3: settings · pipeline · models · apkg · errors</text>
+        <text x="380" y="305" text-anchor="middle">anki_flashcards 0.3.0: settings · pipeline · models · apkg · errors</text>
       </g>
     </svg>
     <figcaption>Abhängigkeiten zeigen nach unten. Routen kennen Dienste; Dienste kennen weder Request noch Templates.</figcaption>
@@ -177,7 +177,7 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
 
 <section id="generator">
   <h2>Einbindung des Generators</h2>
-  <p>Abhängigkeit über den Git-Tag <code>v0.2.3</code>. Verwendet werden nur öffentliche Namen:</p>
+  <p>Abhängigkeit über den Git-Tag <code>v0.3.0</code>. Verwendet werden nur öffentliche Namen:</p>
   <table>
     <tr><th>Aufruf</th><th>Zweck in Anki Studio</th></tr>
     <tr><td><code>settings.load_selected_config(path)</code></td><td>YAML immer mit explizitem Pfad laden, nie <code>ANKI_CONFIG</code> oder <code>./config.yaml</code></td></tr>
@@ -189,6 +189,7 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
     <tr><td><code>pipeline.prepare_models</code>, <code>model_storage.ModelStorage</code>, <code>downloaded_components</code></td><td>benötigte Komponenten anzeigen und fehlende in <code>pdf_conversion.models_dir</code> laden</td></tr>
     <tr><td><code>docling_pdf.available_accelerator</code>, <code>cuda_architecture_problem</code></td><td>nutzbare GPU erkennen oder eine inkompatible CUDA-Architektur verständlich erklären</td></tr>
     <tr><td><code>ai.SYSTEM_PROMPT</code></td><td>Eingebauter Systemprompt (Formeln als Anki-LaTeX, R-178 des Generators) als Lesevorlage auf der Konfigurationsseite; der eigene Prompt <code>generation.system_prompt</code> (R-179) erreicht den Job über <code>resolve_generate_settings</code> ohne weiteren Code</td></tr>
+    <tr><td><code>native_pdf.native_support</code>, <code>NativeSupport</code></td><td>Je Profil im Modus <code>native</code> anzeigen, ob der Generator die PDF senden würde und warum (AS-046). <code>generator_config._native_status</code> fragt nur Profile im nativen Modus, weil die Prüfung LiteLLM importieren kann, das seine Fähigkeitentabelle von GitHub nachlädt; Tests setzen <code>LITELLM_LOCAL_MODEL_COST_MAP=True</code> in <code>tests/conftest.py</code></td></tr>
     <tr><td><code>errors.FlashcardError</code>, <code>GenerationCancelled</code></td><td>Status „fehlgeschlagen“ mit Meldung beziehungsweise „abgebrochen“</td></tr>
     <tr><td><code>documents.SUPPORTED_SUFFIXES</code>, <code>MAX_FILE_SIZE</code></td><td>Upload-Prüfung ohne doppelte Konstanten (öffentlich, aber nicht in der Schnittstellenliste der Übergabe)</td></tr>
   </table>

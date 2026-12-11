@@ -16,6 +16,7 @@ from typing import Any
 import yaml
 from anki_flashcards.config import AppConfig, PDFMode, save_config
 from anki_flashcards.errors import FlashcardError
+from anki_flashcards.native_pdf import NativeSupport, native_support
 from anki_flashcards.settings import (
     GenerateSettings,
     load_selected_config,
@@ -51,6 +52,8 @@ class ProfileView:
         pdf_mode: Effective PDF mode when this profile is selected.
         image_input: Whether the profile may describe pictures.
         key_status: ``gesetzt``, ``fehlt``, or ``nicht nötig``.
+        native: For an effective PDF mode ``native``, whether the generator
+            allows the model to read PDFs and why; None for other modes.
     """
 
     name: str
@@ -58,6 +61,7 @@ class ProfileView:
     pdf_mode: PDFMode
     image_input: bool
     key_status: str
+    native: NativeSupport | None = None
 
 
 def load_generator_config(path: Path) -> GeneratorConfig:
@@ -204,7 +208,25 @@ def _profile_view(generator: GeneratorConfig, name: str) -> ProfileView:
         pdf_mode=settings.pdf_mode,
         image_input=profile.image_input,
         key_status=_key_status(profile.api_key_env, settings.ai.api_key),
+        native=_native_status(settings),
     )
+
+
+def _native_status(settings: GenerateSettings) -> NativeSupport | None:
+    """Ask the generator whether native PDF mode works for these settings (AS-046).
+
+    Only profiles in native mode are checked, because the check may import
+    LiteLLM and refresh its capability table.
+
+    Args:
+        settings: Effective settings of one profile.
+
+    Returns:
+        The generator's decision, or None if the PDF mode is not native.
+    """
+    if settings.pdf_mode is not PDFMode.NATIVE:
+        return None
+    return native_support(settings.ai.model, settings.ai.native_pdf)
 
 
 def _key_status(variable: str | None, value: str | None) -> str:

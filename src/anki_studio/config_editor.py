@@ -18,7 +18,15 @@ from anki_studio.forms import error_message
 from anki_studio.generator_config import load_generator_config
 
 PROFILE_NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,62}")
-PROFILE_FIELDS = ("model", "api_base", "api_key_env", "timeout", "pdf_mode", "image_input")
+PROFILE_FIELDS = (
+    "model",
+    "api_base",
+    "api_key_env",
+    "timeout",
+    "pdf_mode",
+    "image_input",
+    "native_pdf",
+)
 GENERATION_FIELDS = (
     "deck",
     "limit",
