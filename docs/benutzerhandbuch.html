@@ -122,6 +122,15 @@ mark { background: var(--mark); color: inherit; }
   <p>Die Standardprofile – je eines für Ollama, OpenAI, Anthropic, Gemini, Mistral, DeepSeek, OpenRouter, Groq, xAI, Moonshot und einen eigenen Server – lassen sich nur <strong>auf die Vorlage zurücksetzen</strong>, nicht löschen. Eigene Profile lassen sich löschen, solange sie nicht Standard- oder Bildprofil sind.</p>
   <h3>Standardwerte</h3>
   <p>Hier stehen das Standardprofil, die Kartenwerte (Deck, Sprache, Höchstzahl, Abschnittsgröße, Timeout, Anweisungen, PDF-Modus, Unterdecks) und die strukturierte PDF-Aufbereitung (OCR-Sprachen, Formeln, Formeln je Aufruf, OCR erzwingen, Platzhalter, CPU, Bildbeschreibung). Für die Quadro K1200 gehört bei <em>Formeln je Aufruf</em> eine <code>1</code> hinein.</p>
+  <h3>Systemprompt</h3>
+  <p>Der Systemprompt sagt dem Modell, wie Karten aussehen sollen. Der eingebaute Prompt verlangt Formeln als LaTeX für Anki: inline <code>\( … \)</code>, abgesetzt <code>\[ … \]</code>. Anki zeigt sie so auf der Karte gesetzt an.</p>
+  <table>
+    <tr><th>Element</th><th>Wirkung</th></tr>
+    <tr><td>Feld „Systemprompt“</td><td>Leer: Der eingebaute Prompt gilt, auch mit späteren Verbesserungen. Mit Text: Dein Text ersetzt den eingebauten Prompt vollständig (höchstens 20.000 Zeichen). Er muss weiterhin die JSON-Antwort mit der Liste <code>cards</code> verlangen; Regeln für Abbildungen und Unterdecks hängt das Programm selbst an.</td></tr>
+    <tr><td>„Eingebauter Systemprompt“</td><td>Klappt den eingebauten Prompt zum Lesen auf.</td></tr>
+    <tr><td>„Zum Bearbeiten ins Feld übernehmen“</td><td>Kopiert den eingebauten Prompt ins Feld, damit du ihn anpassen kannst. Gespeichert wird erst mit <strong>Speichern</strong>.</td></tr>
+  </table>
+  <p>Für kleine Wünsche wie „kurze Antworten“ reichen meist die <em>Zusätzlichen Anweisungen</em>; sie ergänzen den eingebauten Prompt, statt ihn zu ersetzen. Um zum eingebauten Prompt zurückzukehren, leere das Feld und speichere.</p>
   <h3>Datei</h3>
   <p><strong>YAML herunterladen</strong> sichert die Konfiguration; <strong>Hochladen und ersetzen</strong> spielt eine Datei zurück. Sie wird vollständig geprüft, bevor sie die alte ersetzt. Kommentare in der Datei bleiben beim Speichern über die Oberfläche nicht erhalten.</p>
 </section>
@@ -272,6 +281,7 @@ mark { background: var(--mark); color: inherit; }
     <tr><td>Bearbeiten</td><td>Frage, Antwort, Unterdeck (eine Ebene, leer für keins) und Tags (durch Leerzeichen getrennt) ändern. <strong>Speichern</strong> prüft die Karte wie der Generator; ist etwas unzulässig, etwa eine leere Frage, steht der Grund unter dem Formular und deine Eingaben bleiben stehen.</td></tr>
     <tr><td>Löschen</td><td>Entfernt die Karte nach einer Rückfrage endgültig aus dem Ergebnis.</td></tr>
   </table>
+  <p>Formeln stehen hier als LaTeX-Quelltext, etwa <code>\(U = R \cdot I\)</code>; gesetzt erscheinen sie erst in Anki. Beim Bearbeiten bleiben die Begrenzer <code>\( \)</code> und <code>\[ \]</code> stehen.</p>
   <p>Der Zähler „x von y Karten ausgewählt“ zeigt, was geschrieben wird. <strong>Auswahl als Karten-JSON herunterladen</strong> liefert die aktuelle Auswahl schon vor dem Schreiben, etwa zur Weiterverarbeitung mit dem Generator.</p>
 </section>
 

@@ -3,6 +3,7 @@
 from typing import Any
 
 import yaml
+from anki_flashcards.ai import SYSTEM_PROMPT
 from anki_flashcards.errors import FlashcardError
 from anki_flashcards.settings import configuration_diagnostics
 from fastapi import APIRouter, HTTPException, Request
@@ -370,6 +371,7 @@ def _default_fields(config: Any) -> dict[str, str]:
         "generation.limit": generation.limit,
         "generation.language": generation.language,
         "generation.instructions": generation.instructions,
+        "generation.system_prompt": generation.system_prompt,
         "generation.chunk_size": generation.chunk_size,
         "generation.timeout": generation.timeout,
         "generation.pdf_mode": generation.pdf_mode,
@@ -435,6 +437,7 @@ def _render_page(
         "diagnostics": _diagnostics(request, generator),
         "profiles": profile_views(generator),
         "standard": set(_template(request).models),
+        "builtin_prompt": SYSTEM_PROMPT,
     }
     return request.app.state.templates.TemplateResponse(
         request, "config.html", context, status_code=status

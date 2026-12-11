@@ -172,6 +172,7 @@ def test_save_defaults(path: Path) -> None:
         ({"generation.chunk_size": "10"}, "generation.chunk_size"),
         ({"pdf_conversion.formula_batch_size": "0"}, "pdf_conversion.formula_batch_size"),
         ({"default_profile": "gibt-es-nicht"}, "form"),
+        ({"generation.system_prompt": "x" * 20_001}, "generation.system_prompt"),
     ],
 )
 def test_invalid_defaults_are_refused(path: Path, fields: dict[str, str], field: str) -> None:
@@ -186,6 +187,23 @@ def test_invalid_defaults_are_refused(path: Path, fields: dict[str, str], field:
         save_defaults(path, {"pdf_conversion.ocr_languages": "de"} | fields)
 
     assert field in error.value.errors
+
+
+def test_save_defaults_keeps_own_system_prompt_and_clears_it(path: Path) -> None:
+    """An own system prompt is stored with plain line ends; blank restores the default.
+
+    Args:
+        path: Generator YAML.
+    """
+    base = {"pdf_conversion.ocr_languages": "de"}
+
+    save_defaults(path, base | {"generation.system_prompt": "  Zeile 1\r\n\\(x^2\\)\r\n"})
+    stored = load_generator_config(path).config.generation.system_prompt
+    save_defaults(path, base | {"generation.system_prompt": " \r\n "})
+    cleared = load_generator_config(path).config.generation.system_prompt
+
+    assert stored == "Zeile 1\n\\(x^2\\)"
+    assert cleared == ""
 
 
 def test_replace_config_validates_upload(path: Path) -> None:

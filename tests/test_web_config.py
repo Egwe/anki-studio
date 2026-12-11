@@ -233,3 +233,29 @@ def test_config_needs_login(client: TestClient) -> None:
         ).status_code
         == 303
     )
+
+
+def test_system_prompt_field_shows_built_in_prompt_and_saves(
+    auth_client: TestClient, studio_settings: StudioSettings
+) -> None:
+    """The defaults form offers the built-in prompt and stores an own one (AS-045).
+
+    Args:
+        auth_client: Logged-in test client.
+        studio_settings: Settings of the test application.
+    """
+    page = auth_client.get("/settings/config").text
+
+    assert 'name="generation.system_prompt"' in page
+    assert "Eingebauter Systemprompt" in page
+    assert "inline as \\( ... \\)" in page
+
+    saved = auth_client.post(
+        "/settings/config/defaults",
+        data={"pdf_conversion.ocr_languages": "de", "generation.system_prompt": "Eigener Stil."},
+        follow_redirects=False,
+    )
+
+    assert saved.status_code == 303
+    assert config(studio_settings).generation.system_prompt == "Eigener Stil."
+    assert ">Eigener Stil.</textarea>" in auth_client.get("/settings/config").text

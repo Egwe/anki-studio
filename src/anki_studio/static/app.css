@@ -259,3 +259,12 @@ fieldset {
   margin-top: 0.35rem;
   margin-bottom: 0.35rem;
 }
+
+/* Built-in system prompt on the configuration page (AS-045). */
+pre.prompt {
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+  max-height: 20rem;
+  overflow: auto;
+  padding: 0.75rem;
+}
