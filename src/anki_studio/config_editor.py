@@ -133,7 +133,8 @@ def save_defaults(path: Path, fields: dict[str, str]) -> AppConfig:
 
     Args:
         path: Generator YAML.
-        fields: Entered values: ``default_profile``, ``generation.*``,
+        fields: Entered values: ``default_profile``, ``generation.*``
+            (``generation.system_prompt`` empty = built-in prompt),
             ``pdf_conversion.*`` (``ocr_languages`` separated by spaces or
             commas) and ``pictures.*``; empty optional values mean "not set".
 
@@ -151,6 +152,7 @@ def save_defaults(path: Path, fields: dict[str, str]) -> AppConfig:
         key: _blank_to_none(fields.get(f"generation.{key}", "")) for key in GENERATION_FIELDS
     }
     generation["instructions"] = fields.get("generation.instructions", "")
+    generation["system_prompt"] = _prompt_text(fields.get("generation.system_prompt", ""))
     conversion = raw.setdefault("pdf_conversion", {})
     conversion |= {
         key: _blank_to_none(fields.get(f"pdf_conversion.{key}", "")) for key in CONVERSION_FIELDS
@@ -303,6 +305,19 @@ def _field_key(location: list[str]) -> str:
     if location[0] == "pdf_conversion" and len(location) >= 3 and location[1] == "pictures":
         return f"pictures.{location[2]}"
     return ".".join(location[:2])
+
+
+def _prompt_text(value: str) -> str:
+    r"""Normalise an entered system prompt for the YAML (AS-045).
+
+    Args:
+        value: Text of the form field; browsers send ``\r\n`` line ends.
+
+    Returns:
+        The text with ``\n`` line ends and without surrounding whitespace;
+        ``""`` (built-in prompt) for a blank field.
+    """
+    return value.replace("\r\n", "\n").strip()
 
 
 def _blank_to_none(value: Any) -> Any:

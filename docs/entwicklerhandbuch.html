@@ -80,7 +80,7 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
 
 <section id="ueberblick">
   <h2>Überblick</h2>
-  <p>Anki Studio ist eine FastAPI-Anwendung (Python 3.13, uv) mit Jinja2-Templates, htmx, Alpine.js und Pico CSS, alles mitgeliefert, ohne Node-Build. Fachlich ruft sie ausschließlich öffentliche Schnittstellen des Anki Flashcard Generators 0.2.1 auf. Verbindliche Regeln stehen in <code>AGENTS.md</code>, Anforderungen und Status in <code>requirements.md</code>.</p>
+  <p>Anki Studio ist eine FastAPI-Anwendung (Python 3.13, uv) mit Jinja2-Templates, htmx, Alpine.js und Pico CSS, alles mitgeliefert, ohne Node-Build. Fachlich ruft sie ausschließlich öffentliche Schnittstellen des Anki Flashcard Generators 0.2.2 auf. Verbindliche Regeln stehen in <code>AGENTS.md</code>, Anforderungen und Status in <code>requirements.md</code>.</p>
   <p>Stand: Web-MVP mit Login, Uploads, serieller Job-Queue, Generierung und Live-Fortschritt, Kartenprüfung und APKG-/JSON-Downloads, Provider-Modelllisten, Schlüssel- und Konfigurationsseiten. Hochgeladene APKGs und die zuletzt synchronisierte Sammlung liefern Deckbäume; versionierte Karten-JSON wird als APKG oder sicher in die Sammlung exportiert. Der strukturierte PDF-Modus zeigt Docling, GPU und Modellbestand und lädt fehlende Modelle als Job. Sammlungsschreiben synchronisiert vor und nach dem offiziellen Generator-Schreibvorgang.</p>
   <pre><code>uv sync
 .venv/bin/python -m ruff check src tests
@@ -108,7 +108,7 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
         <text x="570" y="228" text-anchor="middle">worker (JobWorker, ein Thread)</text>
         <text x="570" y="246" text-anchor="middle">KindRunner: generation · models_task · decks · export · sync</text>
         <rect class="box accent" x="10" y="280" width="740" height="40" rx="6"/>
-        <text x="380" y="305" text-anchor="middle">anki_flashcards 0.2.1: settings · pipeline · models · apkg · errors</text>
+        <text x="380" y="305" text-anchor="middle">anki_flashcards 0.2.2: settings · pipeline · models · apkg · errors</text>
       </g>
     </svg>
     <figcaption>Abhängigkeiten zeigen nach unten. Routen kennen Dienste; Dienste kennen weder Request noch Templates.</figcaption>
@@ -143,7 +143,7 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
     <tr><td><code>models_task.py</code>, <code>routes/structured.py</code></td><td>Strukturierter PDF-Modus: Docling-, GPU- und Komponentenstatus; <code>ModelsRunner</code> lädt fehlende Modelle über <code>prepare_models</code> als Aufgabe mit <code>kind: models</code>; Seite <code>/settings/models</code></td><td><code>test_structured.py</code></td></tr>
     <tr><td><code>sse.py</code>, <code>routes/jobs.py</code></td><td>Live-Fortschritt: <code>/jobs/&lt;id&gt;/events</code> streamt neue Zeilen aus <code>events.jsonl</code> als Server-Sent Events (<code>line</code>, <code>progress</code>, <code>status</code>, <code>done</code>), gerendert mit den Makros aus <code>_events.html</code></td><td><code>test_live.py</code></td></tr>
     <tr><td><code>review.py</code>, <code>routes/review.py</code></td><td>Prüfstand <code>review.json</code> (Karten mit ID und Auswahl), Bearbeiten über <code>Card</code>, Schreiben mit <code>deduplicate_cards</code>, <code>validate_output</code>, <code>write_apkg</code>; Ergebnis <code>result.json</code>; htmx-Fragmente und Downloads</td><td><code>test_review.py</code>, <code>test_web_review.py</code></td></tr>
-    <tr><td><code>config_editor.py</code>, <code>routes/config.py</code></td><td>Profile anlegen, bearbeiten, zurücksetzen, löschen; Standardwerte; YAML ersetzen. Änderungen als Daten, Prüfung mit <code>AppConfig</code>, Speichern mit <code>save_config</code>; Fehler je Feld (<code>ConfigEditError.errors</code>)</td><td><code>test_config_editor.py</code>, <code>test_web_config.py</code></td></tr>
+    <tr><td><code>config_editor.py</code>, <code>routes/config.py</code></td><td>Profile anlegen, bearbeiten, zurücksetzen, löschen; Standardwerte; YAML ersetzen. Änderungen als Daten, Prüfung mit <code>AppConfig</code>, Speichern mit <code>save_config</code>; Fehler je Feld (<code>ConfigEditError.errors</code>). Der Systemprompt (AS-045) wird mit <code>\n</code>-Zeilenenden und ohne Rand-Leerraum gespeichert, leer heißt eingebauter Prompt; der Knopf „ins Feld übernehmen“ ist ein Inline-Alpine-Ausdruck ohne Serverzugriff</td><td><code>test_config_editor.py</code>, <code>test_web_config.py</code></td></tr>
     <tr><td><code>templating.py</code></td><td>Jinja2-Umgebung mit Versionen, Statusnamen und Übersetzungsfunktionen</td><td>indirekt</td></tr>
     <tr><td><code>routes/</code></td><td><code>login</code>, <code>pages</code> (Start, <code>/healthz</code>), <code>generate</code>, <code>decks</code>, <code>export</code>, <code>sync</code>, <code>jobs</code>, <code>keys</code>, <code>models</code>, <code>review</code>, <code>config</code>, <code>structured</code></td><td><code>test_auth.py</code>, <code>test_web_generate.py</code>, <code>test_decks_export.py</code>, <code>test_sync.py</code>, <code>test_structured.py</code></td></tr>
   </table>
@@ -177,7 +177,7 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
 
 <section id="generator">
   <h2>Einbindung des Generators</h2>
-  <p>Abhängigkeit über den Git-Tag <code>v0.2.1</code>. Verwendet werden nur öffentliche Namen:</p>
+  <p>Abhängigkeit über den Git-Tag <code>v0.2.2</code>. Verwendet werden nur öffentliche Namen:</p>
   <table>
     <tr><th>Aufruf</th><th>Zweck in Anki Studio</th></tr>
     <tr><td><code>settings.load_selected_config(path)</code></td><td>YAML immer mit explizitem Pfad laden, nie <code>ANKI_CONFIG</code> oder <code>./config.yaml</code></td></tr>
@@ -188,6 +188,7 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
     <tr><td><code>models.save_cards</code>, <code>Card</code></td><td><code>cards.json</code> im Job-Ordner</td></tr>
     <tr><td><code>pipeline.prepare_models</code>, <code>model_storage.ModelStorage</code>, <code>downloaded_components</code></td><td>benötigte Komponenten anzeigen und fehlende in <code>pdf_conversion.models_dir</code> laden</td></tr>
     <tr><td><code>docling_pdf.available_accelerator</code>, <code>cuda_architecture_problem</code></td><td>nutzbare GPU erkennen oder eine inkompatible CUDA-Architektur verständlich erklären</td></tr>
+    <tr><td><code>ai.SYSTEM_PROMPT</code></td><td>Eingebauter Systemprompt (Formeln als Anki-LaTeX, R-178 des Generators) als Lesevorlage auf der Konfigurationsseite; der eigene Prompt <code>generation.system_prompt</code> (R-179) erreicht den Job über <code>resolve_generate_settings</code> ohne weiteren Code</td></tr>
     <tr><td><code>errors.FlashcardError</code>, <code>GenerationCancelled</code></td><td>Status „fehlgeschlagen“ mit Meldung beziehungsweise „abgebrochen“</td></tr>
     <tr><td><code>documents.SUPPORTED_SUFFIXES</code>, <code>MAX_FILE_SIZE</code></td><td>Upload-Prüfung ohne doppelte Konstanten (öffentlich, aber nicht in der Schnittstellenliste der Übergabe)</td></tr>
   </table>

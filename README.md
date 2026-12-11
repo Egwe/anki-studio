@@ -106,10 +106,10 @@ uv sync
 cp .env.example .env
 # Set ANKI_STUDIO_PASSWORD_HASH, ANKI_STUDIO_SESSION_SECRET, and
 # ANKI_STUDIO_SECRET_KEY in .env. The file is not committed.
-.venv/bin/anki-studio serve --host 127.0.0.1 --port 8000
+.venv/bin/anki-studio serve
 ```
 
-The default data directory is `./data`; use a local `studio.yaml` or documented environment variables to override paths and hosts. The first start creates `generator.yaml` below the data directory. Never commit `.env`, local configuration, collections, uploads, models, APKG files, or generated card JSON.
+Without a `studio.yaml` the server listens on `127.0.0.1:8000`; `host` and `port` are set there, not on the command line. The default data directory is `./data`; use a local `studio.yaml` or documented environment variables to override paths and hosts. The first start creates `generator.yaml` below the data directory. Never commit `.env`, local configuration, collections, uploads, models, APKG files, or generated card JSON.
 
 ## Using the application
 
@@ -122,6 +122,10 @@ Login is mandatory. The signed session cookie is `HttpOnly` and `SameSite=Strict
 **Settings → Configuration** displays effective values and their source, edits profiles and defaults, downloads YAML, and accepts a fully validated YAML replacement. The bundled template contains profiles for Ollama, OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, OpenRouter, Groq, xAI, Moonshot, and an OpenAI-compatible server. Existing profiles are never silently overwritten.
 
 **Settings → Credentials** stores provider keys encrypted in the data directory. Values may be entered, replaced, deleted, and checked with a provider model-list request, but never read back. Environment keys take precedence and remain read-only. **Load models** sends only the relevant key to the provider, never a document; free-text model entry remains possible.
+
+### System prompt and formulas
+
+The generator's built-in system prompt asks the model to write every formula as LaTeX for Anki's MathJax: inline `\( … \)`, displayed `\[ … \]`. Anki shows these typeset on the card; the review page in Anki Studio shows the LaTeX source. **Settings → Configuration → Defaults → System prompt** replaces the built-in prompt with your own text (up to 20,000 characters). **Built-in system prompt** shows the default, and **Copy into the field to edit** puts it into the field as a starting point. An empty field returns to the built-in prompt and its future improvements. Your own prompt must still ask for the JSON answer with a `cards` list; rules for figures and subdecks are added automatically. For small wishes, **Additional instructions** is usually enough because it keeps the built-in prompt.
 
 ### Generate, review, and write cards
 
@@ -180,6 +184,7 @@ They are versioned below `src/anki_studio/static/vendor/` and served by the appl
 - One authenticated user and one application process only.
 - The local collection is a disposable sync-client copy; never change the sync server directly.
 - Media sync is pending.
+- The review page shows formulas as LaTeX source; only Anki renders them.
 - Existing collection cards cannot yet be searched, edited, or deleted in the browser.
 - The real sync-server run needs an approved test user.
 - Regular installation is performed by the project owner; Proxmox-host backups remain a separate task.

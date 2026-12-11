@@ -201,6 +201,10 @@ vzdump beider Container. Maßgeblich sind die Daten des Sync-Servers; die Sammlu
 **AS-043 – Community-Script · kann · offen**
 Daraus ein eigenes Proxmox-Community-Script (`ct/` + `install/`) machen. Zurückgestellt bis nach Phase 4.
 
+**AS-045 – Systemprompt anpassen, Formeln als Anki-LaTeX · soll · umgesetzt**
+Der Systemprompt der Kartenerzeugung lässt sich in der Oberfläche anpassen. Der eingebaute Prompt verlangt Formeln als LaTeX für Ankis MathJax (`\( … \)`, `\[ … \]`), damit sie in Anki immer gesetzt erscheinen. Ein leeres Feld bedeutet eingebauter Prompt. Anlass: Wunsch des Projektinhabers vom 11.12.2026.
+*Umsetzung:* Generator 0.2.2 (R-178: LaTeX-Regeln im eingebauten Prompt und Reparatur von LaTeX-Befehlen, die ein einfacher JSON-Backslash zu Steuerzeichen gemacht hat; R-179: `generation.system_prompt`). Anki Studio zeigt auf **Einstellungen → Konfiguration → Standardwerte** das Feld „Systemprompt“, den eingebauten Prompt zum Aufklappen und einen Knopf, der ihn als Vorlage ins Feld übernimmt; `config_editor.save_defaults` speichert den Text normalisiert. Belegt durch `tests/test_config_editor.py`, `tests/test_web_config.py` und einen Chrome-Test (Desktop, 390 px, Dark Mode, Kopierknopf). Die Prüfseite zeigt Formeln als LaTeX-Quelltext; gerendert werden sie erst in Anki.
+
 **AS-044 – Oberflächensprache · muss · umgesetzt**
 Die Web-Oberfläche verwendet standardmäßig Englisch. Eine sichtbare Sprachwahl
 erhält Deutsch als vollständig nutzbare Alternative und ist so aufgebaut, dass
@@ -337,6 +341,7 @@ Jedes Paket ist ein Branch mit kleinen Commits, wird nach grünen Prüfungen mit
 | P14 | `feature/codex-review-fixes` | Befunde des Reviews: Sync-Fehlertexte und Wiederöffnen nach gescheitertem Komplett-Download, aktuelles Passwort beim Ändern, Sync-Passwort behalten, Session-Schlüssel und Sync-Passwort verschlüsselt in `runtime.env`, Übernahme der Vorschau durch `install.sh`, Entfernen der Codex-Vorschau | AS-016, AS-022, AS-031, AS-040 | erledigt |
 | P15 | `feature/install-guide`, `feature/install-in-container` | Installation direkt im Container (Klonen nach `/opt/anki-studio`, `install.sh` auf leerem Debian 13), `update.sh` mit neuestem Installer, Anleitung im README | AS-040 | erledigt; Ausführung durch den Projektinhaber |
 | P16 | `feature/i18n-english-default` | Englische Standardsprache, deutsche Sitzungssprache, lokalisierte UI- und Jobhinweise, englisches README | AS-044 | erledigt; neue Sprachen über Kataloge ergänzbar |
+| P17 | `feature/system-prompt` | Generator 0.2.2 (Formeln als Anki-LaTeX, eigener Systemprompt); Feld „Systemprompt“ in den Standardwerten | AS-045 | erledigt |
 | Phase 3 | P10, P11 | Sync-Client, Sammlung als Ziel, Sync-Status | AS-020–AS-025, AS-002, AS-006, AS-007, AS-008, AS-011 | **lokal umgesetzt**; echter Server-Test mit Testbenutzer offen |
 | Phase 4 | P12, P14 | Installation und Update nach AS-040, Backup | AS-040, AS-042 | Skripte fertig; Ausführung von `install.sh` erst auf Auftrag; Backup offen (Proxmox-Host) |
 
