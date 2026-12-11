@@ -342,6 +342,7 @@ Jedes Paket ist ein Branch mit kleinen Commits, wird nach grünen Prüfungen mit
 | P15 | `feature/install-guide`, `feature/install-in-container` | Installation direkt im Container (Klonen nach `/opt/anki-studio`, `install.sh` auf leerem Debian 13), `update.sh` mit neuestem Installer, Anleitung im README | AS-040 | erledigt; Ausführung durch den Projektinhaber |
 | P16 | `feature/i18n-english-default` | Englische Standardsprache, deutsche Sitzungssprache, lokalisierte UI- und Jobhinweise, englisches README | AS-044 | erledigt; neue Sprachen über Kataloge ergänzbar |
 | P17 | `feature/system-prompt` | Generator 0.2.2 (Formeln als Anki-LaTeX, eigener Systemprompt); Feld „Systemprompt“ in den Standardwerten | AS-045 | erledigt |
+| G2 | Generator-Repo | Generator 0.2.3: native PDF für alle aktuellen OpenAI-Modelle (z. B. `gpt-6-luna`); Anki Studio auf `v0.2.3` | AS-001 | erledigt |
 | Phase 3 | P10, P11 | Sync-Client, Sammlung als Ziel, Sync-Status | AS-020–AS-025, AS-002, AS-006, AS-007, AS-008, AS-011 | **lokal umgesetzt**; echter Server-Test mit Testbenutzer offen |
 | Phase 4 | P12, P14 | Installation und Update nach AS-040, Backup | AS-040, AS-042 | Skripte fertig; Ausführung von `install.sh` erst auf Auftrag; Backup offen (Proxmox-Host) |
 
